@@ -248,7 +248,7 @@ export class Meetings {
 
     if (
       targetId &&
-      (targetId.team === 'innocent' || target.team === 'neutral')
+      (targetId.team === 'innocent' || targetId.team === 'neutral')
     ) {
       this.game._voteExiledInnocentOrNeutral = true;
     }

@@ -9,11 +9,11 @@
     "coins": [
       {
         "amount": 0,
-        "chance": 60
+        "chance": 40
       },
       {
         "amount": 95,
-        "chance": 20
+        "chance": 40
       },
       {
         "amount": 100,
@@ -102,11 +102,11 @@
     "coins": [
       {
         "amount": 110,
-        "chance": 60
+        "chance": 40
       },
       {
         "amount": 370,
-        "chance": 20
+        "chance": 40
       },
       {
         "amount": 630,
@@ -195,11 +195,11 @@
     "coins": [
       {
         "amount": 60,
-        "chance": 60
+        "chance": 40
       },
       {
         "amount": 120,
-        "chance": 20
+        "chance": 40
       },
       {
         "amount": 210,

@@ -389,8 +389,6 @@ export function guess(target, shooter, role) {
   const correct = target.role.constructor.id === role;
 
   if (correct) {
-    const shooter = game.player(shooterId);
-
     if (
       shooter.team === 'innocent' &&
       target.team === 'innocent'

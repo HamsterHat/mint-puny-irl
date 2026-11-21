@@ -2710,13 +2710,13 @@ finish(
   }
 
   if (
-    winner === 'mint' &&
+    winner === 'innocent' &&
     !this._voteExiledInnocentOrNeutral
   ) {
     for (const id of winners) {
       const player = this.player(id);
 
-      if (player.team === 'mint') {
+      if (player.team === 'innocent') {
         achievements.increment(
           player.username,
           'we-got-em'
