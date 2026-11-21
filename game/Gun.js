@@ -1,4 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import { achievements } from './achievements.js';
+
 
 const games = new WeakMap();
 
@@ -385,6 +387,37 @@ export function guess(target, shooter, role) {
   check(reason === '', reason);
 
   const correct = target.role.constructor.id === role;
+
+  if (correct) {
+    const shooter = game.player(shooterId);
+
+    if (
+      shooter.team === 'innocent' &&
+      target.team === 'innocent'
+    ) {
+      achievements.increment(
+        shooter.username,
+        'sniper'
+      ).catch(console.error);
+    }
+
+    if (target.team === 'mint') {
+      achievements.increment(
+        shooter.username,
+        'penetration'
+      ).catch(console.error);
+    }
+
+    if (
+      shooter.role?.constructor.id === 'spy' ||
+      shooter.role?.constructor.id === 'scout'
+    ) {
+      achievements.increment(
+        shooter.username,
+        'license'
+      ).catch(console.error);
+    }
+  }
 
   // Одна попытка, даже если наказание — выстрел в себя.
   gun.used++;

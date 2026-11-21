@@ -654,6 +654,355 @@
     .ban-button {
       background: var(--pink);
     }
+
+    /* Достижение: лобби */
+    #achievement-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 12000;
+
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      width: min(430px, calc(100vw - 28px));
+      box-sizing: border-box;
+      padding: 12px 16px;
+
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: #fffef9;
+
+      box-shadow: 4px 5px 0 var(--shadow);
+
+      opacity: 0;
+      transform: translate(-50%, 18px);
+      pointer-events: none;
+
+      transition:
+        opacity .28s ease,
+        transform .28s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    #achievement-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .achievement-toast-icon {
+      flex: 0 0 auto;
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      image-rendering: auto;
+      filter: drop-shadow(2px 3px 0 #334e4328);
+    }
+
+    .achievement-toast-title {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #7d8b74;
+    }
+
+    .achievement-toast-name {
+      margin-top: 2px;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    /* Достижение: ингейм */
+    #game-achievement-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 150px;
+      z-index: 12000;
+
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      width: min(430px, calc(100vw - 28px));
+      box-sizing: border-box;
+      padding: 12px 16px;
+
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: #fffef9;
+
+      box-shadow: 4px 5px 0 var(--shadow);
+
+      opacity: 0;
+      transform: translate(-50%, 18px);
+      pointer-events: none;
+
+      transition:
+        opacity .28s ease,
+        transform .28s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    #game-achievement-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #game-achievement-toast .achievement-toast-icon {
+      width: 54px;
+      height: 54px;
+    }
+
+    @media (max-width: 650px) {
+      #achievement-toast,
+      #game-achievement-toast {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        bottom: 130px;
+        padding: 10px 12px;
+        gap: 10px;
+        transform: translateY(18px);
+      }
+
+      #achievement-toast.visible,
+      #game-achievement-toast.visible {
+        transform: translateY(0);
+      }
+
+      .achievement-toast-icon,
+      #game-achievement-toast .achievement-toast-icon {
+        width: 44px;
+        height: 44px;
+      }
+
+      .achievement-toast-name {
+        font-size: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #achievement-toast,
+      #game-achievement-toast {
+        transition: none;
+      }
+    }
+
+
+    /* =========================================
+      ДОСТИЖЕНИЯ · ОТДЕЛЬНОЕ МЕНЮ
+      ========================================= */
+
+    #achievements-dialog {
+      width: min(720px, calc(100vw - 28px));
+      max-height: min(82dvh, 760px);
+
+      padding: 0;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+
+      color: var(--ink);
+      background: #fffef9;
+
+      box-shadow: 0 18px 44px rgb(0 0 0 / 22%);
+      overflow: hidden;
+    }
+
+    #achievements-dialog::backdrop {
+      background: rgb(30 40 34 / 60%);
+      backdrop-filter: blur(3px);
+    }
+
+    .achv-window {
+      display: flex;
+      flex-direction: column;
+
+      max-height: inherit;
+      min-height: 0;
+    }
+
+    .achv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+
+      padding: 16px 18px 13px;
+
+      border-bottom: 2px dashed var(--line);
+      background: #f4f8ef;
+    }
+
+    .achv-kicker {
+      margin: 0;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: #7d8b74;
+    }
+
+    .achv-title {
+      margin: 3px 0 0;
+      font-size: 23px;
+      color: var(--ink);
+    }
+
+    .achv-close {
+      flex: 0 0 auto;
+
+      width: 36px;
+      height: 36px;
+      padding: 0;
+
+      font-size: 17px;
+      line-height: 1;
+
+      border: 2px solid var(--line);
+      border-radius: 10px;
+
+      background: #fffef9;
+      color: var(--ink);
+
+      cursor: pointer;
+    }
+
+    .achv-close:hover {
+      background: #e7efe2;
+    }
+
+    .achv-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+
+      padding: 15px 18px 18px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .achv-empty {
+      grid-column: 1 / -1;
+      margin: 0;
+      text-align: center;
+      color: #7d8b74;
+    }
+
+    /* Карточка */
+
+    .achv-card {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+
+      padding: 12px 13px;
+
+      border: 2px solid #d9e0cd;
+      border-radius: 13px;
+
+      background: #fffef9;
+    }
+
+    .achv-card.unlocked {
+      border-color: #8fb981;
+      background: #f2f8ec;
+    }
+
+    .achv-icon {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      image-rendering: auto;
+
+      filter: drop-shadow(2px 3px 0 #334e4328);
+    }
+
+    .achv-card:not(.unlocked) .achv-icon {
+      filter: grayscale(.7);
+      opacity: .55;
+    }
+
+    .achv-name {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .achv-description {
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #5f6d5b;
+      overflow-wrap: anywhere;
+    }
+
+    .achv-condition {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #71806b;
+      overflow-wrap: anywhere;
+    }
+
+    .achv-reward {
+      margin-top: 2px;
+      font-size: 11px;
+      color: #71806b;
+      overflow-wrap: anywhere;
+    }
+
+    .achv-progress {
+      grid-column: 1 / -1;
+
+      height: 9px;
+      overflow: hidden;
+
+      border: 1px solid #b9c4ad;
+      border-radius: 999px;
+      background: #eef2e6;
+    }
+
+    .achv-progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: #8fc9a6;
+    }
+
+    .achv-card.unlocked .achv-progress-fill {
+      background: #74b387;
+    }
+
+    .achv-percent {
+      grid-column: 1 / -1;
+      font-size: 10px;
+      color: #7d8b74;
+    }
+
+    @media (max-width: 560px) {
+      .achv-list {
+        grid-template-columns: 1fr;
+        padding: 12px 14px 15px;
+      }
+
+      .achv-card {
+        grid-template-columns: 48px minmax(0, 1fr);
+        padding: 10px 11px;
+      }
+
+      .achv-icon {
+        width: 48px;
+        height: 48px;
+      }
+
+      .achv-title {
+        font-size: 20px;
+      }
+    }
   </style>
   <link rel="stylesheet" href="/rpoints-ui.css">
 
@@ -796,6 +1145,11 @@
           <button id="btn-shop" class="icon-button" type="button">
             <img class="icon" src="/assets/ui/shop.png" alt="">
             Магазин
+          </button>
+
+          <button id="btn-achievements" class="icon-button" type="button">
+            <img class="icon" src="/assets/ui/achievements/welcome.png" alt="">
+            Достижения
           </button>
         </div>
       </header>
@@ -1001,6 +1355,26 @@
     <button id="message-close" type="button" autofocus>Понятно</button>
   </dialog>
 
+  <dialog id="achievements-dialog" aria-labelledby="achievements-title">
+    <div class="achv-window">
+      <header class="achv-header">
+        <div class="achv-heading">
+          <p class="achv-kicker">Прогресс Пуни</p>
+          <h2 id="achievements-title" class="achv-title">Достижения</h2>
+        </div>
+
+        <button
+          id="achievements-close"
+          class="achv-close"
+          type="button"
+          aria-label="Закрыть достижения"
+        >✕</button>
+      </header>
+
+      <div id="achievements-list" class="achv-list"></div>
+    </div>
+  </dialog>
+
   <!-- Шаблоны динамических элементов -->
 
   <template id="cosmetic-template">
@@ -1063,5 +1437,13 @@
   <template id="empty-template">
     <p class="empty-note"></p>
   </template>
+
+  <div id="achievement-toast" class="achievement-toast" hidden>
+    <img id="achievement-toast-icon" class="achievement-toast-icon" alt="">
+    <div>
+      <div class="achievement-toast-title">ДОСТИЖЕНИЕ ПОЛУЧЕНО</div>
+      <div id="achievement-toast-name" class="achievement-toast-name"></div>
+    </div>
+  </div>
 </body>
 </html>

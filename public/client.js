@@ -84,6 +84,19 @@ for (const category of CATEGORIES) {
   indexes[category] = new Map();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 const shopDialog = $('shop-dialog');
 const messageDialog = $('message-dialog');
 
@@ -501,6 +514,38 @@ function equip(category, id) {
   );
 }
 
+
+
+function showAchievementToast(achievement, prefix = '') {
+  const toast = $(`${prefix}achievement-toast`);
+
+  if (!toast || !achievement) return;
+
+  const icon = $(`${prefix}achievement-toast-icon`);
+  const name = $(`${prefix}achievement-toast-name`);
+
+  if (icon) icon.src = achievement.icon ?? '';
+  if (name) name.textContent = achievement.name ?? '';
+
+  toast.hidden = false;
+
+  requestAnimationFrame(() => {
+    toast.classList.add('visible');
+  });
+
+  clearTimeout(toast._achievementTimer);
+
+  toast._achievementTimer = setTimeout(() => {
+    toast.classList.remove('visible');
+
+    setTimeout(() => {
+      toast.hidden = true;
+    }, 350);
+  }, 4200);
+}
+
+
+
 /* ==================== Магазин ==================== */
 
 function priceFor(item, payment) {
@@ -759,6 +804,19 @@ function connectSocket() {
 
   connection.on('account_update', applyAccount);
   connection.on('lobby_update', renderLobby);
+
+  connection.on('achievement_unlocked', achievement => {
+    showAchievementToast(achievement, '');
+  });
+
+  connection.on('achievements_update', list => {
+    console.log('[achievements] Получен список:', list);
+
+    if (!user) return;
+
+    user.achievementsList = list;
+    renderAchievements();
+  });
 
   connection.on('lobby_error', message => {
     chatReady = false;
@@ -1287,4 +1345,133 @@ resumeLobby();
 updateChatControls();
 
 
+
+const achievementsButton = document.getElementById('btn-achievements');
+const achievementsDialog = document.getElementById('achievements-dialog');
+const achievementsCloseButton = document.getElementById('achievements-close');
+const achievementsList = document.getElementById('achievements-list');
+
+if (achievementsButton) {
+  achievementsButton.addEventListener('click', () => {
+    console.log('[achievements] Кнопка нажата');
+
+    if (!achievementsDialog) {
+      console.error('[achievements] Не найден #achievements-dialog');
+      return;
+    }
+
+    renderAchievements();
+
+    if (!achievementsDialog.open) {
+      achievementsDialog.showModal();
+    }
+  });
+} else {
+  console.error('[achievements] Не найден #btn-achievements');
+}
+
+if (achievementsCloseButton) {
+  achievementsCloseButton.addEventListener('click', () => {
+    achievementsDialog?.close();
+  });
+}
+function renderAchievements() {
+  const list = document.getElementById('achievements-list');
+
+  if (!list) return;
+
+  list.replaceChildren();
+
+  const items = user?.achievementsList ?? [];
+
+  if (!Array.isArray(items) || !items.length) {
+    const empty = document.createElement('p');
+    empty.className = 'achv-empty';
+    empty.textContent = 'Достижения пока не загружены.';
+
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const achievement of items) {
+    const card = document.createElement('article');
+    card.className = 'achv-card';
+
+    if (achievement.unlocked) {
+      card.classList.add('unlocked');
+    }
+
+    const icon = document.createElement('img');
+    icon.className = 'achv-icon';
+    icon.src = achievement.icon ?? '';
+    icon.alt = '';
+
+    const text = document.createElement('div');
+    text.className = 'achv-text';
+
+    const name = document.createElement('div');
+    name.className = 'achv-name';
+    name.textContent = achievement.name ?? '';
+
+    const description = document.createElement('div');
+    description.className = 'achv-description';
+    description.textContent = achievement.description ?? '';
+
+    const condition = document.createElement('div');
+    condition.className = 'achv-condition';
+    condition.textContent = achievement.condition ?? '';
+
+    const reward = document.createElement('div');
+    reward.className = 'achv-reward';
+    reward.textContent = achievement.rewardText ?? describeReward(achievement.rewards);
+
+    text.append(name, description, condition, reward);
+
+    const progress = document.createElement('div');
+    progress.className = 'achv-progress';
+
+    const fill = document.createElement('div');
+    fill.className = 'achv-progress-fill';
+
+    const goal = Number(achievement.goal) || 1;
+    const value = Number(achievement.progress) || 0;
+    const percent = Math.min(100, Math.round(value / goal * 100));
+
+    fill.style.width = `${percent}%`;
+    progress.appendChild(fill);
+
+    const global = document.createElement('div');
+    global.className = 'achv-percent';
+    global.textContent = achievement.unlocked
+      ? 'Получено'
+      : `Есть у ${achievement.percent ?? 0}% игроков`;
+
+    card.append(icon, text, progress, global);
+    list.appendChild(card);
+  }
+}
+
+function describeReward(rewards) {
+  if (!Array.isArray(rewards) || !rewards.length) {
+    return 'Без награды';
+  }
+
+  const parts = [];
+
+  for (const reward of rewards) {
+    if (reward.category === 'coins') {
+      parts.push(`${reward.amount} коинов`);
+    }
+
+    if (reward.category === 'punium') {
+      parts.push(`${reward.amount} пуниума`);
+    }
+
+    if (reward.category === 'hats') {
+      parts.push(`Шляпка: ${reward.id}`);
+    }
+  }
+
+  return parts.length ? `Награда: ${parts.join(', ')}` : 'Без награды';
+}
 

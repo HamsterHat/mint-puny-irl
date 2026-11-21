@@ -81,6 +81,10 @@ socket.on('game:lull', effect => {
     document.body.classList.remove('sleep-flash');
   }, 650);
 });
+socket.on('achievement_unlocked', achievement => {
+  showAchievementToast(achievement, 'game-');
+});
+
 
 socket.on('game:headhunter-shot', () => {
   window.GameAudio?.play('shot');
@@ -131,6 +135,35 @@ function applyState(next){
   refreshControls();
 }
 
+
+
+function showAchievementToast(achievement, prefix = '') {
+  const toast = $(`${prefix}achievement-toast`);
+
+  if (!toast || !achievement) return;
+
+  const icon = $(`${prefix}achievement-toast-icon`);
+  const name = $(`${prefix}achievement-toast-name`);
+
+  if (icon) icon.src = achievement.icon ?? '';
+  if (name) name.textContent = achievement.name ?? '';
+
+  toast.hidden = false;
+
+  requestAnimationFrame(() => {
+    toast.classList.add('visible');
+  });
+
+  clearTimeout(toast._achievementTimer);
+
+  toast._achievementTimer = setTimeout(() => {
+    toast.classList.remove('visible');
+
+    setTimeout(() => {
+      toast.hidden = true;
+    }, 350);
+  }, 4200);
+}
 
 
 

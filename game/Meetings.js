@@ -246,6 +246,13 @@ export class Meetings {
     const m = this.current;
     if (!m) throw new Error('Нет собрания.');
 
+    if (
+      targetId &&
+      (targetId.team === 'innocent' || target.team === 'neutral')
+    ) {
+      this.game._voteExiledInnocentOrNeutral = true;
+    }
+
     this.current = null;
     this.game.clearActiveBlackmail();
 

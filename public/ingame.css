@@ -1471,7 +1471,140 @@ body.sleep-flash::after {
 
 
 
+/* Достижение: лобби */
+#achievement-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 12000;
 
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: min(430px, calc(100vw - 28px));
+  box-sizing: border-box;
+  padding: 12px 16px;
+
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fffef9;
+
+  box-shadow: 4px 5px 0 var(--shadow);
+
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  pointer-events: none;
+
+  transition:
+    opacity .28s ease,
+    transform .28s cubic-bezier(.22, 1, .36, 1);
+}
+
+#achievement-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.achievement-toast-icon {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(2px 3px 0 #334e4328);
+}
+
+.achievement-toast-title {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7d8b74;
+}
+
+.achievement-toast-name {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Достижение: ингейм */
+#game-achievement-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 150px;
+  z-index: 12000;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: min(430px, calc(100vw - 28px));
+  box-sizing: border-box;
+  padding: 12px 16px;
+
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fffef9;
+
+  box-shadow: 4px 5px 0 var(--shadow);
+
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  pointer-events: none;
+
+  transition:
+    opacity .28s ease,
+    transform .28s cubic-bezier(.22, 1, .36, 1);
+}
+
+#game-achievement-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#game-achievement-toast .achievement-toast-icon {
+  width: 54px;
+  height: 54px;
+}
+
+@media (max-width: 650px) {
+  #achievement-toast,
+  #game-achievement-toast {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: 130px;
+    padding: 10px 12px;
+    gap: 10px;
+    transform: translateY(18px);
+  }
+
+  #achievement-toast.visible,
+  #game-achievement-toast.visible {
+    transform: translateY(0);
+  }
+
+  .achievement-toast-icon,
+  #game-achievement-toast .achievement-toast-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .achievement-toast-name {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #achievement-toast,
+  #game-achievement-toast {
+    transition: none;
+  }
+}
 
 
 

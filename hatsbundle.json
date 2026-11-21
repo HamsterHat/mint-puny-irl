@@ -5,7 +5,7 @@
   { "name": "Черный Цилиндр", "id": "top_hat", "asset": "assets/hats/top_hat.png", "price": 140, "free": false },
   { "name": "Панамка", "id": "panama", "asset": "assets/hats/panama.png", "price": 60, "free": false },
   { "name": "Зимняя Шапка", "id": "winter_hat", "asset": "assets/hats/winter_hat.png", "price": 150, "free": false },
-  { "name": "Коричневая Шляпа", "id": "brown_hat", "asset": "assets/hats/brown_hat.png", "price": 95, "free": false },
+  { "name": "Коричневая Шляпа", "id": "brown_hat", "asset": "assets/hats/brown_hat.png", "price": null, "free": false, "buyable": false },
   { "name": "Кепка", "id": "cap", "asset": "assets/hats/cap.png", "price": 90, "free": false },
   { "name": "Ниндзя - Повязка", "id": "ninja_band", "asset": "assets/hats/ninja_band.png", "price": 160, "free": false },
   { "name": "Корона", "id": "crown", "asset": "assets/hats/crown.png", "price": 210, "free": false },

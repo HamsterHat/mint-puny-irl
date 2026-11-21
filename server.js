@@ -10,6 +10,8 @@ import { attachGame } from './game/network.js';
 import { attachRPoints } from './game/rpoints.js';
 import { mountWiki } from './wiki-server.js';
 import { settingsSchema as wikiSettingsSchema } from './game/settings.js';
+import { achievements } from './game/achievements.js';
+
 
 const isAlexIsEvil = true;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +42,7 @@ const DEFAULT_EQUIPPED = {
   badge: 'white'
 };
 const INTERNAL_ACCOUNTS = { EmergencyButton: 'emergency', MissileStrike: 'missile' };
-const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+export const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 function setOwn(target, key, value) {
@@ -358,7 +360,7 @@ function normalizeAccount(account) {
 
 
 
-let users = await loadDatabase();
+export let users = await loadDatabase();
 // This block MUST be after users initialization.
 for (const [username, screen] of Object.entries(INTERNAL_ACCOUNTS)) {
   if (!has(users, username)) setOwn(users, username, {
@@ -382,7 +384,7 @@ function originAllowed(origin, host) {
   try { const url = new URL(origin); return ['http:', 'https:'].includes(url.protocol) && url.host === host; }
   catch { return false; }
 }
-const io = new Server(server, {
+export const io = new Server(server, {
   maxHttpBufferSize: 5e6,
   allowRequest(req, callback) { callback(null, originAllowed(req.headers.origin, req.headers.host)); }
 });
@@ -401,12 +403,12 @@ app.use('/api', (req, res, next) => {
 });
 app.use(express.static(path.join(ROOT, 'public')));
 let operationQueue = Promise.resolve();
-function enqueue(operation) {
+export function enqueue(operation) {
   const result = operationQueue.then(operation);
   operationQueue = result.catch(() => {});
   return result;
 }
-async function commit(change, after = () => {}) {
+export async function commit(change, after = () => {}) {
   const next = structuredClone(users);
   const result = change(next);
   await writeDatabase(next);
@@ -414,7 +416,7 @@ async function commit(change, after = () => {}) {
   after(result);
   return result;
 }
-function accountOf(database, username) {
+export function accountOf(database, username) {
   check(typeof username === 'string' && has(database, username), 'Игрок не найден.', 404);
   return database[username];
 }
@@ -475,7 +477,7 @@ function lobbyPlayers() {
   return [...lobby.keys()].map(username => ({ username, isHost: username === getHost(), equipped: { ...users[username].equipped } }));
 }
 function broadcastLobby() { io.to(CHAT_ROOM).emit('lobby_update', lobbyPlayers()); }
-function syncAccount(username) {
+export function syncAccount(username) {
   if (has(users, username)) io.to(`account:${username}`).emit('account_update', publicUser(users[username]));
 }
 function publishChat(message) {
@@ -514,7 +516,7 @@ function resolveColor(account, username) {
 }
 
 /* Economy */
-function grant(account, reward) {
+export function grant(account, reward) {
   check(object(reward), 'Некорректная награда.');
   const { category, id, amount = 1 } = reward;
   check(count(amount) && amount > 0, 'Неверное количество.');
@@ -691,6 +693,10 @@ io.on('connection', socket => {
       if (lobby.get(username) === socket.id) {
         socket.emit('chat_history', chatHistory);
         socket.emit('lobby_update', lobbyPlayers());
+        socket.emit('achievements_update', achievements.snapshot(
+          users[username],
+          Object.values(users)
+        ));
         ack({ success: true });
         return;
       }
@@ -705,6 +711,10 @@ io.on('connection', socket => {
       lobby.set(username, socket.id);
       socket.emit('chat_history', chatHistory);
       syncAccount(username);
+      socket.emit('achievements_update', achievements.snapshot(
+        users[username],
+        Object.values(users)
+      ));
       systemMessage(`${username} joined`);
       broadcastLobby();
       ack({ success: true });

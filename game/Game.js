@@ -16,6 +16,7 @@ import { createSchoolRoles } from './roles-school.js';
 import exams from './data/exams.json' with {
   type: 'json'
 };
+import { achievements } from './achievements.js';
 
 function check(condition,message){if(!condition)throw new Error(message);}
 function normalizeText(value) {
@@ -129,7 +130,7 @@ export class Judge extends InnocentRole{
  canUseDuringMeeting(id){return id==='judge';}
  payJudge(id,target){check(id==='judge'&&this.game.meetings.current,'Приговор доступен во время голосования.');check(this.#uses>0,'Приговоры закончились.');check(target instanceof Player&&this.game.hasPlayer(target)&&target.state!=='exiled','Цель уже изгнана или не найдена.');this.#uses--;}
  blockedUse(id,target,now){this.payJudge(id,target);}
- use(id,target,now){this.payJudge(id,target);this.game.meetings.forceExile(target);}
+ use(id,target,now){this.payJudge(id,target);this.game.meetings.forceExile(target);achievements.increment(this.player.username,'court').catch(console.error);if (target.team === 'mint') {this.game._judgeExiledMint = this.player.username;}}
 }
 export class Lawyer extends InnocentRole{
  static id='lawyer';static displayName='Адвокат';static description='Защитите их.';
@@ -140,7 +141,7 @@ export class Lawyer extends InnocentRole{
  canUseDuringMeeting(id){return id==='protect';}
  payProtection(id,target){const m=this.game.meetings.current;check(id==='protect'&&m,'Защита доступна во время голосования.');check(this.#uses>0,'Защиты закончились.');check(target instanceof Player&&this.game.hasPlayer(target)&&target.awake,'Цель недоступна.');check(!m.protected.has(target.id),'Цель уже защищена.');this.#uses--;}
  blockedUse(id,target,now){this.payProtection(id,target);}
- use(id,target,now){this.payProtection(id,target);this.game.meetings.protect(target);}
+ use(id,target,now){this.payProtection(id,target);this.game.meetings.protect(target);achievements.increment(this.player.username,'objection').catch(console.error);if (target.team === 'mint') {achievements.increment(this.player.username,'mint-lawyer').catch(console.error);}}
 }
 export class Glitch extends MintPuny{
  static id='glitch';static displayName='Глитч';static description='Используйте баги для получения абсолютной силы.';
@@ -156,7 +157,7 @@ export class Glitch extends MintPuny{
   super.blockedUse(id,target,now,params);
  }
  use(id,target,now,params={}){
-  if(id==='terminate'){this.payTerminate(id);this.game.meetings.terminate();return;}
+  if(id==='terminate'){this.payTerminate(id);this.game.meetings.terminate();achievements.increment(this.player.username,'null-pointer').catch(console.error);return;}
   if(id==='hack'){
    this.validateHack(target,params,now);let traps=this.game.hacks.get(target.id);if(!traps){traps=new Map();this.game.hacks.set(target.id,traps);}
    traps.set(params.abilityId,{sourceId:this.player.id});this.player.cooldown('hack',this.game.settings.hackCooldown,now);return;
@@ -1558,7 +1559,7 @@ export const { Alarm, Hacker } = createExtraRoles({ InnocentRole, Player });
 export const { Chemist, Sapper } = createNewRoles({ InnocentRole, AttackerRole, MintPuny, Player });
 export class Game{
  constructor(members,hostId,settings=defaultSettings()){
-  check(members.length,'Нет участников.');this.id=randomUUID();this.settings=validateSettings(settings);this.hostId=hostId;this.phase='setup';this.result=null;this.players=new Map();this.hacks=new Map();this.pendingTea=new Map();this.pendingBlackmail = new Set();this.activeBlackmail = new Set();this._santaSurpriseActorId = null;this.pendingInterrogations = new Map();this.mines = new Set();this.gunGuesses = new Map();this.activeExams = new Map();this.log = [];this.actionLog = [];this.devConsole = null;this.sapperBlast = null;this.guardShields = new Map();this.visualEvents = [];this._visualAttackKind = null;this._meetingPausedAt = null;this.effects=[];this.rocket=null;this.wifi=null;this.missilePanel=null;this.meetings=new Meetings(this);this.introStartedAt=null;this.playStartsAt=null;this._interactionScope=null;this.rewardStatus='none';this.rewardPayments={};this.rewardPlan=[];this.rewardRetryAt=0;
+  check(members.length,'Нет участников.');this.id=randomUUID();this.settings=validateSettings(settings);this.hostId=hostId;this.phase='setup';this.result=null;this.players=new Map();this.hacks=new Map();this.pendingTea=new Map();this.pendingBlackmail = new Set();this._voteExiledInnocentOrNeutral = false;this.activeBlackmail = new Set();this._santaSurpriseActorId = null;this.pendingInterrogations = new Map();this.mines = new Set();this.gunGuesses = new Map();this.activeExams = new Map();this.log = [];this.actionLog = [];this.devConsole = null;this.sapperBlast = null;this.guardShields = new Map();this.visualEvents = [];this._visualAttackKind = null;this._meetingPausedAt = null;this.effects=[];this.rocket=null;this.wifi=null;this.missilePanel=null;this.meetings=new Meetings(this);this.introStartedAt=null;this.playStartsAt=null;this._interactionScope=null;this.rewardStatus='none';this.rewardPayments={};this.rewardPlan=[];this.rewardRetryAt=0;
   this.roles = new RolesPool()
   .register(Puny)
   .register(Policeman)
@@ -1668,6 +1669,7 @@ configureGunRoles(this, [
 
   roster.forEach(player => {
     player.setRole(assignments.get(player.id));
+    achievements.increment(player.username, 'welcome').catch(console.error);
 
     if (player.role?.constructor.id === 'headhunter') {
       const others = roster.filter(p => p.id !== player.id);
@@ -1959,6 +1961,10 @@ use(playerId, ability, targetId, params = {}) {
   if (target && target !== p) {
     const veteran = target.role;
     if (veteran?.constructor.id === 'veteran' && veteran.alertUntil > now) {
+      achievements.increment(
+        target.username,
+        'absolute-reaction'
+      ).catch(console.error);
       Player.lull(target, p);
       veteran.alertUntil = 0;
       return { blocked: true, countered: true };
@@ -1978,6 +1984,47 @@ use(playerId, ability, targetId, params = {}) {
   let shielded = false;
   try {
     p.role.use(ability, target, now, params);
+    const targetSlept = target && target.state === 'sleeping' && !shielded;
+
+    if (targetSlept) {
+      achievements.increment(p.username, 'sweet-dreams').catch(console.error);
+      achievements.increment(p.username, 'proceed').catch(console.error);
+      achievements.increment(target.username, 'sleepy').catch(console.error);
+
+      if (
+        ability === 'tea' &&
+        p.role?.constructor.id === 'mint-cook'
+      ) {
+        achievements.increment(p.username, 'tasty-crime').catch(console.error);
+      }
+
+      if (
+        ability === 'gun' &&
+        p.role?.constructor.id === 'policeman' &&
+        target.team === 'mint'
+      ) {
+        achievements.increment(p.username, 'duel').catch(console.error);
+      }
+    }
+    if (
+      ability === 'send' &&
+      p.role?.constructor.id === 'journalist'
+    ) {
+      achievements.increment(
+        p.username,
+        'breaking-news'
+      ).catch(console.error);
+    }
+    if (
+      ability === 'wake' &&
+      p.role?.constructor.id === 'alarm' &&
+      target?.state === 'awake'
+    ) {
+      achievements.increment(
+        p.username,
+        'wake-up'
+      ).catch(console.error);
+    }
     this.actionLog.push({
       actorId: p.id,
       actorName: p.username,
@@ -2245,7 +2292,7 @@ applyTag(reporter, target) {
 
 
 
- completeTask(playerId,taskId){this.tick();const p=this.player(playerId);p.assertCanAct();check(this.tabletAvailable(p),'Планшет отключён.');const t=p.tasks.find(t=>t.id===taskId);check(t&&!t.completed,'Задание не назначено или уже отмечено.');t.completed=true;}
+ completeTask(playerId,taskId){this.tick();const p=this.player(playerId);p.assertCanAct();check(this.tabletAvailable(p),'Планшет отключён.');const t=p.tasks.find(t=>t.id===taskId);check(t&&!t.completed,'Задание не назначено или уже отмечено.');achievements.increment(p.username, 'household-helper').catch(console.error);achievements.increment(p.username, 'dacha-titan').catch(console.error);t.completed=true;}
  startSabotage(source, type, now) {
     check(this.phase === 'playing' && this.hasPlayer(source) && source.team === 'mint' && source.awake && !this.meetings.blocked, 'Поломка недоступна.');
     check(!this.sapperBlast, 'Сейчас идёт таймер Сапёра: поломки недоступны.'); // ← новая строка
@@ -2355,7 +2402,12 @@ tick(now = Date.now()) {
       } finally {
         this._visualAttackKind = previousKind;
       }
-
+      if (
+        targets.length > 0 &&
+        sleepingIds.length === targets.length
+      ) {
+        this._sapperBlastAll = true;
+      }
       if (sleepingIds.length > 0) {
         this.addVisualEvent('sapper', {
           attacker: miner,
@@ -2363,6 +2415,7 @@ tick(now = Date.now()) {
           duration: 2000
         });
       }
+      
     }
 
     this.mines.clear();
@@ -2599,6 +2652,75 @@ finish(
         !winners.includes(player.id)
       ) {
         winners.push(player.id);
+      }
+    }
+  }
+
+  if (soloPunik) {
+    achievements.increment(
+      active[0].username,
+      'legend'
+    ).catch(console.error);
+  }
+
+  for (const player of players) {
+    if (
+      !winners.includes(player.id) ||
+      !player.awake
+    ) {
+      continue;
+    }
+
+    const roleId = player.role?.constructor.id;
+
+    if (roleId === 'headhunter') {
+      achievements.increment(
+        player.username,
+        'contract-closed'
+      ).catch(console.error);
+    }
+
+    if (roleId === 'jester') {
+      achievements.increment(
+        player.username,
+        'chaos'
+      ).catch(console.error);
+    }
+
+    if (
+      roleId === 'sapper' &&
+      this._sapperBlastAll
+    ) {
+      achievements.increment(
+        player.username,
+        'go-boom'
+      ).catch(console.error);
+    }
+
+    if (
+      winner === 'innocent' &&
+      roleId === 'judge' &&
+      this._judgeExiledMint === player.username
+    ) {
+      achievements.increment(
+        player.username,
+        'dura-lex'
+      ).catch(console.error);
+    }
+  }
+
+  if (
+    winner === 'mint' &&
+    !this._voteExiledInnocentOrNeutral
+  ) {
+    for (const id of winners) {
+      const player = this.player(id);
+
+      if (player.team === 'mint') {
+        achievements.increment(
+          player.username,
+          'we-got-em'
+        ).catch(console.error);
       }
     }
   }
