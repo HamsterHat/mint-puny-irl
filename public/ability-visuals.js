@@ -2,7 +2,7 @@
 (() => {
   if (window.AbilityVisuals) return;
   const controls = new WeakMap(), observed = new Map();
-  const titles = { lull:'УСЫПИТЬ',gun:'ВЫСТРЕЛ',sabotage:'ПОЛОМКИ',tea:'ЧАЙ',poke:'POKE',fix:'FIX','spy-reveal':'ВСКРЫТИЕ',reveal:'ВСКРЫТИЕ',wake:'РАЗБУДИТЬ',copy:'COPY',grep:'GREP',hack:'HACK',shield:'ЩИТ',report:'REPORT' };
+  const titles = { lull:'УСЫПИТЬ',gun:'ВЫСТРЕЛ',sabotage:'ПОЛОМКИ',tea:'ЧАЙ',poke:'ТЫКАТЬ',fix:'ПОЧИНИТЬ','spy-reveal':'ШПИОНАЖ',reveal:'ШПИОНАЖ',wake:'РАЗБУДИТЬ',copy:'СОХРАНИТЬ',grep:'СРАВНИТЬ',hack:'ВЗЛОМ',shield:'ЩИТ',report:'РЕПОРТ' };
   let readState = () => typeof state !== 'undefined' ? state : null;
   function el(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e;}
   function splitName(name){

@@ -8,7 +8,7 @@ const socket=io({autoConnect:false});
 RPointsUI.mount({ socket, mode: 'game' });
 const now=()=>Date.now()+clockOffset;
 const isHost=()=>Boolean(state&&state.me.id===state.hostId);
-const abilitySprites={lull:'/assets/ui/abilities/lull.png',gun:'/assets/ui/abilities/gun.png',sabotage:'/assets/ui/abilities/sabotage.png',tea:'/assets/ui/abilities/tea.png',poke:'/assets/ui/abilities/poke.png',fix:'/assets/ui/abilities/fix.png','spy-reveal':'/assets/ui/abilities/spy-reveal.png',hack:'/assets/ui/abilities/hack.png',terminate:'/assets/ui/abilities/terminate.png',judge:'/assets/ui/abilities/judge.png',protect:'/assets/ui/abilities/protect.png',shield: '/assets/ui/abilities/survivor-shield.png','headhunter-shot': '/assets/ui/abilities/gun.png','executioner-shot': '/assets/ui/abilities/gun.png'};
+const abilitySprites={lull:'/assets/ui/abilities/lull.png',gun:'/assets/ui/abilities/shot.png',sabotage:'/assets/ui/abilities/sabotage.png',tea:'/assets/ui/abilities/tea.png',poke:'/assets/ui/abilities/poke.png',fix:'/assets/ui/abilities/fix.png','spy-reveal':'/assets/ui/abilities/spy-reveal.png',hack:'/assets/ui/abilities/hack.png',terminate:'/assets/ui/abilities/terminate.png',judge:'/assets/ui/abilities/judge.png',protect:'/assets/ui/abilities/protect.png',shield: '/assets/ui/abilities/survivor-shield.png','headhunter-shot': '/assets/ui/abilities/gun.png','executioner-shot': '/assets/ui/abilities/gun.png'};
 function canAct(){return Boolean(connected&&!busy&&state?.phase==='playing'&&state.me.state==='awake'&&!snowBlocked()&&state.tabletAvailable&&!state.meetingLocked);}
 function canUseAbility(ability){
   if(!ability||!connected||busy||state?.phase!=='playing'||state.me.state!=='awake'||ability.disabled)return false;

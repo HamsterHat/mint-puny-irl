@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Пуня · Игра</title>
   <link rel="stylesheet" href="/meeting.css"><link rel="stylesheet" href="/rpoints-ui.css"><link rel="stylesheet" href="/ingame.css"><link rel="stylesheet" href="/round-ui.css"><script src="/winner-skins.js" defer></script><link rel="stylesheet" href="/extra-role-ui.css"><link rel="stylesheet" href="/hacker-terminal.css"><link rel="stylesheet" href="/ability-visuals.css">
-  <script src="/socket.io/socket.io.js" defer></script><script src="/rpoints-ui.js" defer></script><script src="/game-audio.js" defer></script><script src="/meeting-ui.js" defer></script><script src="/ingame.js" defer></script><script src="/round-ui.js" defer></script><script src="/extra-role-ui.js" defer></script><script src="/intro-audio.js" defer></script><script src="/hacker-terminal.js" defer></script><script src="/mint-punik-ui.js" defer></script><script src="/ability-visuals.js" defer></script><script src="/wiki-bridge.js" defer></script>
+  <script src="/socket.io/socket.io.js" defer></script><script src="/rpoints-ui.js" defer></script><script src="/game-audio.js" defer></script><script src="/pond-vfx.js" defer></script><script src="/meeting-ui.js" defer></script><script src="/ingame.js" defer></script><script src="/round-ui.js" defer></script><script src="/extra-role-ui.js" defer></script><script src="/intro-audio.js" defer></script><script src="/hacker-terminal.js" defer></script><script src="/mint-punik-ui.js" defer></script><script src="/ability-visuals.js" defer></script><script src="/wiki-bridge.js" defer></script>
 </head>
 <body>
   <header class="topbar"><div><h1 id="player-name">Игра</h1><p id="connection-status" class="muted">Подключение…</p></div><div class="top-actions">
@@ -79,9 +79,18 @@
       </div>
     </section>
   </dialog>
-  <div id="ejection-overlay" role="status" hidden>
-    <h2 id="ejection-title"></h2><div class="ejection-scene"><div class="pond"></div><canvas id="ejection-player" width="160" height="160"></canvas></div>
-    <section class="meeting-action-panel" hidden><div id="ejection-actions" class="meeting-actions"></div></section>
+  <div id="ejection-overlay" hidden>
+    <div class="pond-scene">
+      <div class="pond-backdrop"></div>
+
+      <div class="pond-drop-zone">
+        <div id="ejection-player" hidden></div>
+      </div>
+
+      <canvas id="pond-vfx-canvas"></canvas>
+
+      <div id="ejection-text"></div>
+    </div>
   </div>
   <div id="termination-overlay" role="status" hidden><h1>&lt;MEETING TERMINATED&gt;</h1></div>
   <template id="meeting-player-template"><article class="meeting-player"><button class="meeting-select" type="button"><canvas width="100" height="100"></canvas><span class="meeting-name"></span></button><div class="meeting-confirm" hidden><button class="vote-yes" type="button" aria-label="Подтвердить голос">✓</button><button class="vote-no" type="button" aria-label="Отменить выбор">✕</button></div></article></template>

@@ -266,24 +266,372 @@ window.MeetingUI = (() => {
   }
 
   async function result(r) {
-    if (shownResultId === r.id || suppressed.has(r.id) || r.cancelled || r.terminated) return;
-    shownResultId = r.id;
-    if (state.serverTime >= r.animateUntil) return;
-    const token = ++generation, overlay = $('ejection-overlay'), canvas = $('ejection-player'), target = state.players.find(p => p.id === r.exiledId);
-    canvas.classList.remove('flying');
-    canvas.hidden = !target;
-    canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
-    $('ejection-title').textContent = target ? `${target.username} отправляется в пруд` : 'Никто не изгнан';
-    overlay.hidden = false;
-    const duration = Math.max(0, r.animateUntil - state.serverTime), deadline = Date.now() + duration;
-    setTimeout(() => { if (token === generation) overlay.hidden = true; }, duration);
-    if (target) {
-      await draw(canvas, target.equipped);
-      if (token !== generation || Date.now() >= deadline) return;
-      void canvas.offsetWidth;
-      canvas.classList.add('flying');
+  if (
+    shownResultId === r.id ||
+    suppressed.has(r.id) ||
+    r.cancelled ||
+    r.terminated
+  ) {
+    return;
+  }
+
+  shownResultId = r.id;
+
+  if (state.serverTime >= r.animateUntil) {
+    return;
+  }
+
+  const token = ++generation;
+
+  const overlay = $('ejection-overlay');
+  const scene = overlay.querySelector('.pond-scene');
+  const player = $('ejection-player');
+  const vfx = $('pond-vfx-canvas');
+  const text = $('ejection-text');
+
+  const target = state.players.find(
+    item => item.id === r.exiledId
+  );
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  let animationFrame = null;
+  let typeInterval = null;
+  let particles = [];
+  let ripples = [];
+  let streams = [];
+  let lastTime = 0;
+
+  function stopEffects() {
+    if (animationFrame) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    }
+
+    if (typeInterval) {
+      clearInterval(typeInterval);
+      typeInterval = null;
+    }
+
+    particles = [];
+    ripples = [];
+    streams = [];
+  }
+
+  function sizeCanvas() {
+    const ratio = window.devicePixelRatio || 1;
+
+    vfx.width = vfx.clientWidth * ratio;
+    vfx.height = vfx.clientHeight * ratio;
+
+    vfx
+      .getContext('2d')
+      .setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function pondCenter() {
+    const rect = vfx.getBoundingClientRect();
+
+    return {
+      x: rect.width / 2,
+      y: rect.height * 0.855
+    };
+  }
+
+  function typeMessage(message) {
+    let index = 0;
+
+    text.textContent = '';
+
+    typeInterval = setInterval(() => {
+      text.textContent = message.slice(0, ++index);
+
+      if (index >= message.length) {
+        clearInterval(typeInterval);
+        typeInterval = null;
+      }
+    }, 45);
+  }
+
+  function spawnSplash(point) {
+    const dropCount = reducedMotion ? 10 : 28;
+
+    for (let i = 0; i < dropCount; i++) {
+      const angle =
+        -Math.PI / 2 +
+        (Math.random() - 0.5) * 1.7;
+
+      const speed = 180 + Math.random() * 260;
+
+      particles.push({
+        x: point.x,
+        y: point.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius: 2 + Math.random() * 4,
+        life: 0.7 + Math.random() * 0.5,
+        age: 0
+      });
+    }
+
+    const streamCount = reducedMotion ? 2 : 5;
+
+    for (let i = 0; i < streamCount; i++) {
+      streams.push({
+        x: point.x + (Math.random() - 0.5) * 24,
+        y: point.y,
+        vx: (Math.random() - 0.5) * 40,
+        vy: -(260 + Math.random() * 160),
+        life: 0.55 + Math.random() * 0.3,
+        age: 0
+      });
+    }
+
+    const rippleCount = reducedMotion ? 1 : 3;
+
+    for (let i = 0; i < rippleCount; i++) {
+      ripples.push({
+        x: point.x,
+        y: point.y,
+        radius: 8,
+        growth: 110 + i * 45,
+        life: 1.1 + i * 0.2,
+        age: 0
+      });
     }
   }
+
+  function renderEffects(time) {
+    const dt = Math.min(
+      0.05,
+      (time - lastTime) / 1000
+    );
+
+    lastTime = time;
+
+    const context = vfx.getContext('2d');
+    const width = vfx.clientWidth;
+    const height = vfx.clientHeight;
+
+    context.clearRect(0, 0, width, height);
+
+    ripples = ripples.filter(ripple => {
+      ripple.age += dt;
+      ripple.radius += ripple.growth * dt;
+
+      const alpha = Math.max(
+        0,
+        1 - ripple.age / ripple.life
+      );
+
+      if (alpha <= 0) {
+        return false;
+      }
+
+      context.strokeStyle =
+        `rgba(232, 243, 236, ${alpha * 0.65})`;
+
+      context.lineWidth = 2.5;
+
+      context.beginPath();
+      context.ellipse(
+        ripple.x,
+        ripple.y,
+        ripple.radius,
+        ripple.radius * 0.36,
+        0,
+        0,
+        Math.PI * 2
+      );
+
+      context.stroke();
+
+      return true;
+    });
+
+    particles = particles.filter(drop => {
+      drop.age += dt;
+      drop.vy += 760 * dt;
+      drop.x += drop.vx * dt;
+      drop.y += drop.vy * dt;
+
+      const alpha = Math.max(
+        0,
+        1 - drop.age / drop.life
+      );
+
+      if (alpha <= 0 || drop.y > height + 30) {
+        return false;
+      }
+
+      context.fillStyle =
+        `rgba(198, 233, 213, ${alpha})`;
+
+      context.beginPath();
+      context.arc(
+        drop.x,
+        drop.y,
+        drop.radius,
+        0,
+        Math.PI * 2
+      );
+
+      context.fill();
+
+      return true;
+    });
+
+    streams = streams.filter(stream => {
+      stream.age += dt;
+      stream.vy += 680 * dt;
+      stream.x += stream.vx * dt;
+      stream.y += stream.vy * dt;
+
+      const alpha = Math.max(
+        0,
+        1 - stream.age / stream.life
+      );
+
+      if (alpha <= 0) {
+        return false;
+      }
+
+      context.strokeStyle =
+        `rgba(232, 243, 236, ${alpha * 0.8})`;
+
+      context.lineWidth = 3.5;
+      context.lineCap = 'round';
+
+      context.beginPath();
+      context.moveTo(stream.x, stream.y);
+      context.lineTo(
+        stream.x - stream.vx * 0.035,
+        stream.y - stream.vy * 0.035
+      );
+
+      context.stroke();
+
+      return true;
+    });
+
+    if (
+      particles.length ||
+      ripples.length ||
+      streams.length
+    ) {
+      animationFrame = requestAnimationFrame(
+        renderEffects
+      );
+    } else {
+      animationFrame = null;
+    }
+  }
+
+  function startEffects() {
+    if (animationFrame) {
+      return;
+    }
+
+    lastTime = performance.now();
+
+    animationFrame = requestAnimationFrame(
+      renderEffects
+    );
+  }
+
+  function playSplash() {
+    window.GameAudio?.play?.('splash');
+  }
+
+  function hideOverlay() {
+    overlay.classList.remove('visible');
+
+    setTimeout(() => {
+      if (token !== generation) {
+        return;
+      }
+
+      overlay.hidden = true;
+      stopEffects();
+    }, 220);
+  }
+
+  stopEffects();
+
+  overlay.hidden = false;
+
+  requestAnimationFrame(() => {
+    overlay.classList.add('visible');
+  });
+
+  sizeCanvas();
+
+  const point = pondCenter();
+
+  player.style.setProperty(
+    '--pond-hit-y',
+    `${point.y}px`
+  );
+
+  const duration = Math.max(
+    0,
+    r.animateUntil - state.serverTime
+  );
+
+  const hideTimer = setTimeout(() => {
+    if (token === generation) {
+      hideOverlay();
+    }
+  }, duration);
+
+  if (!target) {
+    typeMessage('Никто не был изгнан');
+    return;
+  }
+
+  typeMessage(`${target.username} отправляется в пруд`);
+
+  const portrait = document.createElement('canvas');
+
+  portrait.width = 120;
+  portrait.height = 120;
+
+  player.replaceChildren(portrait);
+  player.hidden = false;
+
+  await draw(portrait, target.equipped);
+
+  if (
+    token !== generation ||
+    Date.now() >= Date.now() + duration
+  ) {
+    return;
+  }
+
+  void player.offsetWidth;
+
+  player.classList.add('plunging');
+
+  setTimeout(() => {
+    if (token !== generation) {
+      return;
+    }
+
+    player.hidden = true;
+
+    scene.classList.add('shake');
+
+    spawnSplash(point);
+    startEffects();
+    playSplash();
+
+    setTimeout(() => {
+      scene.classList.remove('shake');
+    }, 240);
+  }, 780);
+}
 
   function terminate(e) {
     if (e?.gameId && gameId && e.gameId !== gameId) return;
