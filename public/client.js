@@ -65,6 +65,9 @@ let chatSending = false;
 let equipmentBusy = false;
 let moderationNotice = null;
 
+let achievementsList = [];
+let achievementsRequested = false;
+
 let shopCategory = 'hats';
 
 const catalog = {};
@@ -812,10 +815,12 @@ function connectSocket() {
   connection.on('achievements_update', list => {
     console.log('[achievements] Получен список:', list);
 
-    if (!user) return;
+    achievementsList = Array.isArray(list) ? list : [];
+    achievementsRequested = true;
 
-    user.achievementsList = list;
-    renderAchievements();
+    if (achievementsDialog?.open) {
+      renderAchievements();
+    }
   });
 
   connection.on('lobby_error', message => {
@@ -1349,7 +1354,7 @@ updateChatControls();
 const achievementsButton = document.getElementById('btn-achievements');
 const achievementsDialog = document.getElementById('achievements-dialog');
 const achievementsCloseButton = document.getElementById('achievements-close');
-const achievementsList = document.getElementById('achievements-list');
+
 
 if (achievementsButton) {
   achievementsButton.addEventListener('click', () => {
@@ -1358,6 +1363,11 @@ if (achievementsButton) {
     if (!achievementsDialog) {
       console.error('[achievements] Не найден #achievements-dialog');
       return;
+    }
+
+    if (!achievementsList.length && !achievementsRequested) {
+      achievementsRequested = true;
+      connection.emit('achievements_request');
     }
 
     renderAchievements();
@@ -1382,7 +1392,7 @@ function renderAchievements() {
 
   list.replaceChildren();
 
-  const items = user?.achievementsList ?? [];
+  const items = achievementsList;
 
   if (!Array.isArray(items) || !items.length) {
     const empty = document.createElement('p');
@@ -1469,6 +1479,10 @@ function describeReward(rewards) {
 
     if (reward.category === 'hats') {
       parts.push(`Шляпка: ${reward.id}`);
+    }
+
+    if (reward.category === 'glasses') {
+      parts.push(`Очки: ${reward.id}`);
     }
   }
 

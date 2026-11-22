@@ -1989,6 +1989,7 @@ use(playerId, ability, targetId, params = {}) {
     if (targetSlept) {
       achievements.increment(p.username, 'sweet-dreams').catch(console.error);
       achievements.increment(p.username, 'proceed').catch(console.error);
+      achievements.increment(p.username, 'mint-maniac').catch(console.error);
       achievements.increment(target.username, 'sleepy').catch(console.error);
 
       if (

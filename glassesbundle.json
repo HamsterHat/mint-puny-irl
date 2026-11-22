@@ -4,5 +4,6 @@
   { "name": "Темные Очки", "id": "dark_glasses", "asset": "assets/glasses/dark_glasses.png", "price": 250, "free": false },
   { "name": "Квадратные Очки", "id": "glasses", "asset": "assets/glasses/glasses.png", "price": 50, "free": false },
   { "name": "Очки - Сердечки", "id": "heart_glasses", "asset": "assets/glasses/heart_glasses.png", "price": 45, "free": false },
-  { "name": "Пунь Правая Рука: Испуньпеление", "id": "rhp", "asset": "assets/glasses/rhp.png", "price": 9, "free": false, "buyable": true, "currency": "punium" }
+  { "name": "Пунь Правая Рука: Испуньпеление", "id": "rhp", "asset": "assets/glasses/rhp.png", "price": 9, "free": false, "buyable": true, "currency": "punium" },
+  { "name": "Хоккейная Маска", "id": "jason_mask", "asset": "assets/glasses/jason_mask.png", "price": null, "free": false, "buyable": false, "currency": "punium" }
 ]

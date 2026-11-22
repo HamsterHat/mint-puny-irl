@@ -5,6 +5,7 @@ const ICON = id => `/assets/ui/achievements/${id}.png`;
 const coins = amount => ({ category: 'coins', amount });
 const punium = amount => ({ category: 'punium', amount });
 const hat = id => ({ category: 'hats', id });
+const glasses = id => ({ category: 'glasses', id });
 
 const ACHIEVEMENTS = [
   {
@@ -30,27 +31,27 @@ const ACHIEVEMENTS = [
   {
     id: 'household-helper',
     name: 'Помощник по хозяйству',
-    description: 'Сделай 50 заданий.',
+    description: 'Сделай 10 заданий.',
     details: 'Прогресс сохраняется между раундами.',
-    condition: 'Выполнить 50 заданий',
+    condition: 'Выполнить 10 заданий',
     icon: ICON('household-helper'),
-    goal: 50,
+    goal: 10,
     rewards: [coins(200)]
   },
   {
     id: 'dacha-titan',
     name: 'Дачный титан',
-    description: 'Сделай 500 заданий.',
+    description: 'Сделай 50 заданий.',
     details: 'Прогресс сохраняется между раундами.',
-    condition: 'Выполнить 500 заданий',
+    condition: 'Выполнить 50 заданий',
     icon: ICON('dacha-titan'),
-    goal: 500,
+    goal: 50,
     rewards: [coins(2000), punium(4)]
   },
   {
     id: 'sweet-dreams',
     name: 'Сладких вам снов!',
-    description: 'Усыпь игрока.',
+    description: 'Усыпи игрока.',
     details: 'Усыпите любого игрока любой способностью.',
     condition: 'Усыпить 1 игрока',
     icon: ICON('sweet-dreams'),
@@ -60,12 +61,26 @@ const ACHIEVEMENTS = [
   {
     id: 'proceed',
     name: 'Proceed.',
-    description: 'Усыпь 100 игроков.',
+    description: 'Усыпи 10 игроков.',
     details: 'Прогресс сохраняется между раундами.',
-    condition: 'Усыпить 100 игроков',
+    condition: 'Усыпить 10 игроков',
     icon: ICON('proceed'),
-    goal: 100,
+    goal: 10,
     rewards: [coins(1600), punium(2)]
+  },
+  {
+    id: 'mint-maniac',
+    name: 'Мятный Маньяк',
+    description: 'Усыпи 50 игроков за всё время.',
+    details: 'Прогресс сохраняется между раундами.',
+    condition: 'Усыпить 50 игроков',
+    icon: ICON('mint-maniac'),
+    goal: 50,
+    rewards: [
+      coins(7900),
+      punium(20),
+      glasses('jason_mask')
+    ]
   },
   {
     id: 'we-got-em',
