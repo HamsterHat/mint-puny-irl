@@ -2520,14 +2520,14 @@ resolveStateChanges() {
     );
   }
 }
-
 finish(
   winner,
   reason,
   { winnerIds = null, cancelled = false } = {}
 ) {
   check(this.phase === 'playing', 'Раунд не идёт.');
-    const egoist = [...this.players.values()].find(
+
+  const egoist = [...this.players.values()].find(
     player =>
       player.awake &&
       player.team === 'innocent' &&
@@ -2595,27 +2595,11 @@ finish(
     this.player(selected[0]).role?.constructor.id === 'santa' &&
     this.player(selected[0]).role.readyToWin();
 
-  const soloContract =
+  const jesterWin =
     !cancelled &&
-    !santaSolo &&
-    players.find(player =>
-      player.awake && (
-        (
-          player.role?.constructor.id === 'headhunter' &&
-          player.role.completed >= 2
-        ) ||
-        (
-          player.role?.constructor.id === 'executioner' &&
-          player.role.completed
-        )
-      )
-    );
-
-  if (soloContract) {
-    winner = 'neutral';
-    reason = 'Контракты завершены';
-    selected = [soloContract.id];
-  }
+    winner === 'neutral' &&
+    selected.length === 1 &&
+    this.player(selected[0]).role?.constructor.id === 'jester';
 
   const soloPunik =
     !cancelled &&
@@ -2625,10 +2609,37 @@ finish(
     selected.length === 1 &&
     selected[0] === active[0].id;
 
-  const winners = soloPunik
-    ? [active[0].id]
-    : selected.filter(id => !isMintPunik(this.player(id)));
+  const contractWinners =
+    !cancelled &&
+    !santaSolo &&
+    !jesterWin &&
+    (winner === 'innocent' || winner === 'mint')
+      ? players.filter(player =>
+          player.awake && (
+            (
+              player.role?.constructor.id === 'headhunter' &&
+              player.role.completed >= 2
+            ) ||
+            (
+              player.role?.constructor.id === 'executioner' &&
+              player.role.completed
+            )
+          )
+        )
+      : [];
 
+  let winners;
+
+  if (contractWinners.length) {
+    winners = contractWinners.map(player => player.id);
+
+    winner = 'neutral';
+    reason = 'Контракты завершены';
+  } else if (soloPunik) {
+    winners = [active[0].id];
+  } else {
+    winners = selected.filter(id => !isMintPunik(this.player(id)));
+  }
 
   if (
     !cancelled &&
@@ -2645,7 +2656,7 @@ finish(
     }
   }
 
-  if (!cancelled && !santaSolo && winners.length > 0) {
+  if (!cancelled && winners.length > 0) {
     for (const player of players) {
       if (
         isMintPunik(player) &&
@@ -2779,7 +2790,6 @@ finish(
   this.mines.clear();
   this.sapperBlast = null;
 }
-
   pauseForMeeting() {
     if (!this._meetingPausedAt) this._meetingPausedAt = Date.now();
   }
